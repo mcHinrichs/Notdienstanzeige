@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notdienst-Anzeige</title>
+<style>
+  /* Schriften lt. Canva-Markenkit (lokal eingebunden, funktioniert offline) */
+  @font-face { font-family:"Roboto"; font-weight:400; src:url("schriften/roboto-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family:"Roboto"; font-weight:500; src:url("schriften/roboto-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family:"Roboto"; font-weight:700; src:url("schriften/roboto-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family:"Montserrat"; font-weight:600; src:url("schriften/montserrat-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family:"Montserrat"; font-weight:700; src:url("schriften/montserrat-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family:"Montserrat"; font-weight:800; src:url("schriften/montserrat-latin-800-normal.woff2") format("woff2"); }
+
+  :root {
+    --marke:#c1022b;          /* Fehn-Apotheke-Rot (C1022B) */
+    --marke-dunkel:#9a0122;
+    --marke-hell:#fdf1f3;
+    --text:#222222; --grau:#5f5f66; --grau-hell:#8d8d94;
+    --linie:#e7e4e5; --flaeche:#f5f3f3; --weiss:#ffffff;
+    --ok:#1f8a4c;
+    --titel:"Montserrat","Segoe UI",Arial,sans-serif;
+    --fliess:"Roboto","Segoe UI",Arial,sans-serif;
+  }
+
+  /* Alles skaliert mit der Bildschirmgröße: 1 rem = 1/80 der Breite bzw. 1/60 der Höhe
+     (passt auf 1024×768 genauso wie auf Full-HD oder 4K, hoch- und querkant) */
+  html { font-size:min(1.25vw, 1.6667vh); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; height:100%; overflow:hidden; background:var(--flaeche); color:var(--text);
+    font-family:var(--fliess); cursor:none; -webkit-font-smoothing:antialiased; }
+  body { display:flex; flex-direction:column; }
+  svg.i { width:1em; height:1em; flex:none; fill:none; stroke:currentColor; stroke-width:2.2;
+    stroke-linecap:round; stroke-linejoin:round; }
+
+  /* ---------- Kopf ---------- */
+  .kopf { background:var(--weiss); display:flex; align-items:center; gap:2rem;
+    padding:1.6rem 3rem 1.5rem; border-bottom:.35rem solid var(--marke); }
+  .a-logo { height:6.8rem; width:auto; flex:none; margin-right:2rem; }  /* Apotheken-A mit Abstand (Alleinstellung lt. DAV) */
+  .titel { flex:1; min-width:0; }
+  .uhr { text-align:right; flex:none; }
+  .zeit { font-family:var(--titel); font-size:4.4rem; font-weight:700; line-height:1; letter-spacing:-.05rem;
+    font-variant-numeric:tabular-nums; }
+  .datum { font-size:1.7rem; color:var(--grau); margin-top:.4rem; }
+
+  /* ---------- Titel ---------- */
+  .titel h1 { font-family:var(--titel); font-size:3.5rem; font-weight:800; line-height:1.05; color:var(--text); white-space:nowrap; }
+  .titel p { font-size:1.75rem; color:var(--grau); margin-top:.4rem; }
+
+  /* ---------- Liste ---------- */
+  main { flex:1; min-height:0; padding:2rem 3rem 1.6rem; display:flex; flex-direction:column; gap:1.3rem; }
+  .apo { flex:1 1 0; max-height:15rem; min-height:0; display:flex; align-items:center; gap:2.2rem;
+    background:var(--weiss); border-radius:1.6rem; padding:1rem 2.4rem 1rem 1.6rem;
+    box-shadow:0 .1rem .2rem rgba(0,0,0,.05), 0 .5rem 1.6rem rgba(0,0,0,.06); position:relative; overflow:hidden; }
+  .apo.erste { box-shadow:0 0 0 .3rem var(--marke), 0 .6rem 2rem rgba(193,2,43,.14); }
+  .nr { width:5.2rem; height:5.2rem; border-radius:50%; flex:none; display:grid; place-items:center;
+    font-family:var(--titel); font-size:2.6rem; font-weight:800; background:var(--marke-hell); color:var(--marke); }
+  .apo.erste .nr { background:var(--marke); color:#fff; }
+  .info { flex:1; min-width:0; }
+  .name { font-family:var(--titel); font-size:2.6rem; font-weight:700; line-height:1.12;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .adr { font-size:1.9rem; margin-top:.35rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bis { display:flex; align-items:center; gap:.55rem; font-size:1.6rem; color:var(--grau); margin-top:.45rem; }
+  .rechts { flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:.8rem; }
+  .tel { display:flex; align-items:center; gap:.9rem; font-family:var(--titel); font-size:2.9rem; font-weight:700;
+    color:var(--marke); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .tel svg { font-size:2.5rem; }
+  .km { display:flex; align-items:center; gap:.5rem; font-size:1.6rem; font-weight:500; color:var(--grau);
+    background:var(--flaeche); border-radius:99rem; padding:.4rem 1.2rem; }
+
+  .hinweis { margin:auto; text-align:center; font-size:2.4rem; line-height:1.5; background:var(--weiss);
+    border-radius:1.6rem; padding:3rem 4rem; box-shadow:0 .5rem 1.6rem rgba(0,0,0,.06); }
+  .hinweis b { color:var(--marke); font-family:var(--titel); }
+
+  /* ---------- Eigener Notdienst ---------- */
+  body.eigen { background:var(--marke); }
+  .eigen-box { flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; color:#fff; gap:0; }
+    .eigen-box .gross { font-family:var(--titel); font-size:6.2rem; font-weight:800; line-height:1; letter-spacing:-.1rem; }
+  .eigen-box .eigen-bis { font-size:2.3rem; margin-top:1.1rem; opacity:.95; }
+  .eigen-box .klingel { display:flex; align-items:center; gap:1.4rem; margin-top:2.2rem; background:#fff; color:var(--marke);
+    font-family:var(--titel); font-size:2.3rem; font-weight:700; border-radius:1.6rem; padding:1.3rem 2.6rem; max-width:64rem; text-align:left;
+    box-shadow:0 1rem 3rem rgba(0,0,0,.18); }
+  .eigen-box .klingel svg { font-size:3rem; animation:wackeln 3s ease-in-out infinite; transform-origin:50% 10%; }
+  @keyframes wackeln { 0%,80%,100%{transform:rotate(0)} 84%{transform:rotate(14deg)} 88%{transform:rotate(-12deg)} 92%{transform:rotate(8deg)} 96%{transform:rotate(-4deg)} }
+  .eigen-box .gebuehr { font-size:2rem; margin-top:1.8rem; }
+  .eigen-box .gebuehr b { font-family:var(--titel); font-size:2.5rem; }
+  .eigen-box .noctu { font-size:1.4rem; opacity:.85; margin-top:.4rem; max-width:64rem; }
+
+  /* ---------- Fuß ---------- */
+  footer { background:var(--weiss); border-top:1px solid var(--linie); padding:1.2rem 3rem 1rem; }
+  body.eigen footer { background:var(--marke-dunkel); border-top:0; color:#fff; }
+  .nummern { display:grid; grid-template-columns:1.6fr 1.1fr .8fr; gap:1rem; }
+  .nummer { display:flex; align-items:center; gap:.9rem; border-radius:1.1rem; padding:.8rem 1rem; background:var(--flaeche); min-width:0; }
+  body.eigen .nummer { background:rgba(255,255,255,.1); }
+  .nummer .ico { width:3.2rem; height:3.2rem; border-radius:.8rem; flex:none; display:grid; place-items:center;
+    background:var(--weiss); color:var(--marke); font-size:1.7rem; }
+  .nummer.notruf { background:var(--marke-hell); }
+  .nummer.notruf .ico { background:var(--marke); color:#fff; }
+  body.eigen .nummer.notruf { background:rgba(255,255,255,.18); }
+  .nummer div { min-width:0; }
+  .nummer small { display:block; font-size:1.2rem; color:var(--grau); line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  body.eigen .nummer small { color:rgba(255,255,255,.8); }
+  .nummer b { display:block; font-family:var(--titel); font-size:1.9rem; font-weight:700; line-height:1.15; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .stand { display:flex; justify-content:space-between; gap:2rem; font-size:1.1rem; color:var(--grau-hell); margin-top:.8rem; }
+  body.eigen .stand { color:rgba(255,255,255,.7); }
+  .stand.warn span:first-child { color:var(--marke); font-weight:700; }
+  body.eigen .stand.warn span:first-child { color:#fff; }
+</style>
+</head>
+<body>
+
+<header class="kopf">
+  <img class="a-logo" id="aLogo" alt="Apotheke" hidden>
+  <div class="titel"><h1>Apotheken-Notdienst</h1><p id="untertitel">Diese Apotheken haben jetzt für Sie geöffnet</p></div>
+  <div class="uhr"><div class="zeit" id="zeit">--:--</div><div class="datum" id="datum"></div></div>
+</header>
+
+<main id="liste"></main>
+
+<footer>
+  <div class="nummern">
+    <div class="nummer"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+      <div><small>Notdienstsuche vom Handy (max. 69 ct/Min.)</small><b>22 8 33</b></div></div>
+    <div class="nummer"><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg></span>
+      <div><small>Ärztlicher Bereitschaftsdienst</small><b>116 117</b></div></div>
+    <div class="nummer notruf"><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
+      <div><small>Notruf</small><b>112</b></div></div>
+  </div>
+  <div class="stand" id="stand"><span></span><span>Quelle: aponet.de / Bundesapothekerkammer · Angaben ohne Gewähr · Entfernung Luftlinie</span></div>
+</footer>
+
+<script>
+  // ---------- Einstellungen ----------
+  var MAX_APOTHEKEN = 3;   // Anzahl der angezeigten Notdienst-Apotheken
+  var EIGENE_APOTHEKE = { name:'Fehn', plz:'26689' };  // woran unser eigener Notdienst erkannt wird
+  var KLINGEL_TEXT = 'Bitte klingeln Sie – wir sind gleich für Sie da.';
+  var GEBUEHR = '2,50 €';
+  // -----------------------------------
+
+  var TAGE = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+  var TAGE_K = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+  var MONATE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  var ICON = {
+    tel:'<svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+    uhr:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/></svg>',
+    pin:'<svg class="i" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    glocke:'<svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>'
+  };
+  var TEST = (location.search.match(/[?&]test=(\w+)/) || [])[1] || '';
+
+  function zwei(n){ return (n<10?'0':'')+n; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function uhrzeit(d){ return zwei(d.getHours())+':'+zwei(d.getMinutes())+' Uhr'; }
+  function tagKurz(d){ return TAGE_K[d.getDay()]+' '+zwei(d.getDate())+'.'+zwei(d.getMonth()+1)+'.'; }
+  function bisText(d, jetzt){
+    var morgen = new Date(jetzt); morgen.setDate(morgen.getDate()+1);
+    var tag = d.toDateString()===jetzt.toDateString() ? 'heute' :
+              d.toDateString()===morgen.toDateString() ? 'morgen, '+tagKurz(d) : tagKurz(d);
+    return 'Notdienst bis '+tag+', '+uhrzeit(d);
+  }
+
+  // Offizielles Apotheken-A (Musterlogo vom Landesverband/DAV) als apotheken-a.svg, .png oder .jpg in den Ordner legen
+  (function(){
+    var img = document.getElementById('aLogo'), typen = ['svg','png','jpg'], i = 0;
+    img.onload = function(){ img.hidden = false; };
+    img.onerror = function(){ if (++i < typen.length) img.src = 'apotheken-a.' + typen[i]; };
+    img.src = 'apotheken-a.' + typen[0];
+  })();
+
+  function uhr(){
+    var d = new Date();
+    document.getElementById('zeit').textContent = zwei(d.getHours())+':'+zwei(d.getMinutes());
+    document.getElementById('datum').textContent = TAGE[d.getDay()]+', '+d.getDate()+'. '+MONATE[d.getMonth()]+' '+d.getFullYear();
+  }
+
+  function istEigene(a){
+    return a && String(a.name||'').toLowerCase().indexOf(EIGENE_APOTHEKE.name.toLowerCase()) >= 0
+             && String(a.plz||'') === EIGENE_APOTHEKE.plz;
+  }
+
+  function zeigen(){
+    var daten = window.NOTDIENST, jetzt = new Date(), el = document.getElementById('liste');
+    if (TEST === 'demo' || TEST === 'eigen') daten = demoDaten(jetzt);
+
+    if (!daten) {
+      document.body.classList.remove('eigen');
+      el.innerHTML = '<div class="hinweis">Notdienste werden geladen …<br><br>Notdienst-Apotheken finden Sie auch unter<br><b>22 8 33</b> (Handy) oder <b>www.aponet.de</b></div>';
+      standZeigen(null, jetzt); return;
+    }
+
+    var aktuell = (daten.apotheken || []).filter(function(a){
+      if (!a || !a.name) return false;
+      if (!a.bis) return true;
+      var bis = new Date(a.bis), von = a.von ? new Date(a.von) : null;
+      return bis > jetzt && (!von || von <= jetzt);
+    });
+
+    var eigen = aktuell.filter(istEigene)[0];
+    if (TEST === 'eigen' && !eigen) eigen = { bis: new Date(jetzt.getTime()+20*3600*1000).toISOString() };
+    document.body.classList.toggle('eigen', !!eigen);
+
+    if (eigen) {
+      var b = eigen.bis ? new Date(eigen.bis) : null;
+      el.innerHTML = '<div class="eigen-box">'+
+        '<div class="gross">Wir haben<br>Notdienst</div>'+
+        (b ? '<div class="eigen-bis">'+esc(bisText(b, jetzt))+'</div>' : '')+
+        '<div class="klingel">'+ICON.glocke+'<span>'+esc(KLINGEL_TEXT)+'</span></div>'+
+        '<div class="gebuehr">Die Notdienstgebühr beträgt <b>'+esc(GEBUEHR)+'</b></div>'+
+        '<div class="noctu">Bei ärztlich als Notfall gekennzeichnetem Rezept („noctu“) übernimmt die Krankenkasse die Gebühr.</div>'+
+      '</div>';
+      standZeigen(daten, jetzt); return;
+    }
+
+    var liste = aktuell.sort(function(a,b){ return (a.km==null?999:a.km)-(b.km==null?999:b.km); }).slice(0, MAX_APOTHEKEN);
+
+    if (!liste.length) {
+      el.innerHTML = '<div class="hinweis">Die aktuellen Notdienste konnten gerade nicht geladen werden.<br><br>Notdienst-Apotheken finden Sie unter<br><b>22 8 33</b> (vom Handy)<br>oder auf <b>www.aponet.de</b></div>';
+    } else {
+      el.innerHTML = liste.map(function(a, i){
+        var km = (a.km!=null) ? 'ca. '+Number(a.km).toFixed(1).replace('.',',')+' km' : '';
+        return '<div class="apo'+(i===0?' erste':'')+'">'+
+          '<div class="nr">'+(i+1)+'</div>'+
+          '<div class="info"><div class="name">'+esc(a.name)+'</div>'+
+            '<div class="adr">'+esc(a.strasse)+' · '+esc(a.plz)+' '+esc(a.ort)+'</div>'+
+            (a.bis ? '<div class="bis">'+ICON.uhr+'<span>'+esc(bisText(new Date(a.bis), jetzt))+'</span></div>' : '')+
+          '</div>'+
+          '<div class="rechts"><div class="tel">'+ICON.tel+'<span>'+esc(a.telefon)+'</span></div>'+
+            (km ? '<div class="km">'+ICON.pin+'<span>'+esc(km)+'</span></div>' : '')+
+          '</div>'+
+        '</div>';
+      }).join('');
+    }
+    namenEinpassen();
+    standZeigen(daten, jetzt);
+  }
+
+  // Lange Apothekennamen etwas kleiner setzen, damit sie in eine Zeile passen
+  function namenEinpassen(){
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    [].forEach.call(document.querySelectorAll('.name, .adr'), function(n){
+      var gr = n.className === 'name' ? 2.6 : 1.9, min = gr * 0.66;
+      n.style.fontSize = '';
+      while (n.scrollWidth > n.clientWidth + 1 && gr > min) { gr -= 0.1; n.style.fontSize = gr + 'rem'; }
+    });
+  }
+  window.addEventListener('resize', namenEinpassen);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(namenEinpassen);
+
+  function standZeigen(daten, jetzt){
+    var standBox = document.getElementById('stand'), stand = standBox.firstElementChild;
+    var letzter = daten && daten.letzterErfolg ? new Date(daten.letzterErfolg) : null;
+    var alt = !daten || !daten.ok || !letzter || (jetzt - letzter) > 30*60*1000;
+    stand.textContent = 'Stand: ' + (letzter ? tagKurz(letzter)+' '+uhrzeit(letzter) : '–') + (alt ? '  ·  Aktualisierung fehlgeschlagen' : '');
+    standBox.className = 'stand' + (alt ? ' warn' : '');
+  }
+
+  // Beispieldaten für die Vorschau: anzeige.html?test=demo bzw. ?test=eigen
+  function demoDaten(jetzt){
+    var morgen = new Date(jetzt); morgen.setDate(morgen.getDate()+1); morgen.setHours(8,30,0,0);
+    var bis = morgen.toISOString();
+    return { ok:true, letzterErfolg:new Date(jetzt.getTime()-4*60000).toISOString(), apotheken:[
+      { name:'Beispiel-Apotheke am Markt', strasse:'Hauptstraße 12', plz:'26689', ort:'Apen', telefon:'04489 12345', km:2.4, bis:bis },
+      { name:'Muster-Apotheke', strasse:'Lange Straße 3', plz:'26655', ort:'Westerstede', telefon:'04488 98765', km:7.9, bis:bis },
+      { name:'Test-Apotheke im Ärztehaus', strasse:'Bahnhofstraße 45', plz:'26842', ort:'Ostrhauderfehn', telefon:'04952 55555', km:11.3, bis:bis }
+    ]};
+  }
+
+  // daten.js neu einlesen (wird vom PowerShell-Skript laufend aktualisiert)
+  function laden(){
+    var vorher = document.getElementById('datenScript');
+    if (vorher) vorher.parentNode.removeChild(vorher);
+    var s = document.createElement('script');
+    s.id = 'datenScript';
+    s.src = 'daten.js?t=' + Date.now();
+    s.onload = zeigen; s.onerror = zeigen;
+    document.body.appendChild(s);
+  }
+
+  uhr(); laden();
+  setInterval(uhr, 1000);
+  setInterval(laden, 60*1000);
+  // einmal pro Nacht komplett neu laden (Dauerbetrieb)
+  setInterval(function(){ var d=new Date(); if (d.getHours()===4 && d.getMinutes()===0) location.reload(); }, 60*1000);
+</script>
+</body>
+</html>

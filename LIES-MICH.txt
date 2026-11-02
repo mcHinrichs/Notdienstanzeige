@@ -1,0 +1,58 @@
+NOTDIENST-ANZEIGE  -  Fehn Apotheke   (Version 2, Google Chrome)
+=================================================================
+
+Was das Programm macht
+- Holt alle 10 Minuten die aktuellen Notdienst-Apotheken rund um die
+  Fehn Apotheke (Muehlenstr. 1b, 26689 Apen-Augustfehn) von aponet.de
+  (offizielle Daten der Bundesapothekerkammer). Die Entfernung ist die
+  Luftlinie ab dieser Adresse (klappt die Adresssuche nicht: ab PLZ 26689).
+- Zeigt die 3 naechstgelegenen im Vollbild an - in Google Chrome (Kiosk-Modus).
+  Die Anzeige passt sich automatisch an jede Bildschirmgroesse an
+  (1024x768, Full-HD, 4K ...).
+- Mit Uhrzeit, Telefonnummer, Entfernung, "Notdienst bis ..." (heute/morgen)
+  und den Nummern 22 8 33 (Notdienstsuche vom Handy), 116 117 und 112.
+- Hat die Fehn Apotheke selbst Notdienst, erscheint automatisch die rote Seite
+  "Wir haben Notdienst" mit Klingel-Hinweis und Notdienstgebuehr (2,50 EUR).
+- Faellt das Internet aus, bleiben die letzten Daten stehen, solange der
+  Notdienst noch laeuft; unten links wird "Stand: ..." dann rot.
+- NEU: Wird Chrome geschlossen oder stuerzt ab, startet die Anzeige nach
+  spaetestens 1 Minute von selbst wieder.
+
+Einrichtung auf dem Notdienst-PC
+1. Google Chrome muss installiert sein (ist Chrome nicht da, wird Edge genommen).
+2. Ordner "Notdienst-Anzeige" z. B. nach  C:\Notdienst-Anzeige  kopieren.
+3. Doppelklick auf  Starten.bat   -> nach ein paar Sekunden erscheint die Anzeige.
+4. Doppelklick auf  Autostart-einrichten.bat  -> startet ab dann automatisch
+   nach dem Anmelden in Windows.
+   (Damit es nach einem Stromausfall wieder laeuft: Windows-Anmeldung
+   automatisch einrichten oder den PC so lassen, dass der Benutzer angemeldet bleibt.)
+
+Hinweis: Die Anzeige laeuft in einem eigenen Chrome-Profil. Ein normal
+geoeffnetes Chrome mit Lesezeichen/Konten wird dadurch nicht beruehrt.
+
+Bedienung
+- Alles beenden:          Beenden.bat
+  (Alt+F4 schliesst nur das Fenster - es kommt nach 1 Minute automatisch wieder.)
+- Autostart abschalten:   Autostart-entfernen.bat
+
+Anpassen
+- Design:               Canva-Markenkit (Rot C1022B, Schwarz 222222,
+                        Schriften Montserrat + Roboto im Ordner "schriften").
+- Apotheken-A:          das offizielle Musterlogo (vom Landesapothekerverband
+                        Niedersachsen oder dem DAV) als  apotheken-a.svg,
+                        apotheken-a.png  oder  apotheken-a.jpg  in den Ordner legen.
+                        Es erscheint mit Abstand vor "Apotheken-Notdienst".
+                        Ohne Datei steht nur die Ueberschrift da.
+- Klingel-Text, Gebuehr, Anzahl Apotheken:  oben im <script> in anzeige.html
+- PLZ / Adresse / Intervall / Ueberwachung:  oben in Notdienst.ps1
+
+Vorschau / Test (im normalen Chrome-Fenster oeffnen)
+- anzeige.html?test=demo    -> Ansicht mit Beispiel-Apotheken
+- anzeige.html?test=eigen   -> Seite "Wir haben Notdienst"
+
+Fehlersuche
+- notdienst.log im Ordner zeigt jede Aktualisierung (OK / FEHLER) und
+  jeden Neustart der Anzeige.
+- Unten links steht "Stand: ..."; wird es rot, kam seit ueber 30 Minuten
+  keine Aktualisierung an (Internet pruefen).
+- Voraussetzung: Windows 10/11, Google Chrome (oder Edge), Internetzugang.
